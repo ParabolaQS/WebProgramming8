@@ -3,5 +3,8 @@ import { fileURLToPath } from 'node:url';
 const app = express();
 const publicDirectory = fileURLToPath(new URL('./public/', import.meta.url));
 app.use(express.static(publicDirectory));
+app.get('/hello', (req, res) => res.type('text/plain').send("Hello from ParabolaQS's server"));
+app.get('/robots.txt', (req, res) => res.type('text/plain').send('User-agent: *\nDisallow: /api/admin\n'));
+app.get('/old-page', (req, res) => res.redirect('/hello'));
 const port = process.env.PORT || 3000;
 app.listen(port, () => console.log(`Study programme server: http://localhost:${port}`));
