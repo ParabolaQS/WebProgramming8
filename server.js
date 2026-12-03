@@ -29,5 +29,9 @@ app.get('/api/headers', (req, res) => res.json({ userAgent: req.get('User-Agent'
 app.post('/api/subscribe', (req, res) => res.status(201).json({ subscribed: true }));
 app.get('/api/admin', (req, res) => res.status(403).json({ error: 'Forbidden' }));
 app.get('/api/stats', (req, res) => res.json({ requestsServed }));
+app.use((req, res) => {
+  if (req.path.startsWith('/api')) return res.status(404).json({ error: 'Not found' });
+  return res.status(404).type('text/plain').send('Page not found');
+});
 const port = process.env.PORT || 3000;
 app.listen(port, () => console.log(`Study programme server: http://localhost:${port}`));
