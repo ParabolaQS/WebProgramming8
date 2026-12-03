@@ -1,6 +1,18 @@
 import express from 'express';
 import { fileURLToPath } from 'node:url';
 const app = express();
+let requestsServed = 0;
+function requestLogger(req, res, next) {
+  console.log(`${new Date().toISOString()} ${req.method} ${req.originalUrl}`);
+  next();
+}
+function requestCounter(req, res, next) {
+  requestsServed += 1;
+  next();
+}
+// Count and log everything, including static assets, errors and stats itself.
+app.use(requestLogger);
+app.use(requestCounter);
 const publicDirectory = fileURLToPath(new URL('./public/', import.meta.url));
 app.use(express.static(publicDirectory));
 app.get('/hello', (req, res) => res.type('text/plain').send("Hello from ParabolaQS's server"));
@@ -16,5 +28,6 @@ app.get('/api/status', (req, res) => res.json({ status: 'ok', nodeVersion: proce
 app.get('/api/headers', (req, res) => res.json({ userAgent: req.get('User-Agent') ?? null, accept: req.get('Accept') ?? null }));
 app.post('/api/subscribe', (req, res) => res.status(201).json({ subscribed: true }));
 app.get('/api/admin', (req, res) => res.status(403).json({ error: 'Forbidden' }));
+app.get('/api/stats', (req, res) => res.json({ requestsServed }));
 const port = process.env.PORT || 3000;
 app.listen(port, () => console.log(`Study programme server: http://localhost:${port}`));
